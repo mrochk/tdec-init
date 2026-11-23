@@ -26,38 +26,31 @@ def report_missing(df, group: list):
     if len(missing): print('runs with missing seeds (number of seeds left):', missing.to_string(), sep='\n')
 
 def paper_line(ax, groups, init: str, label: str):
-    '''median line and interquartile band of the grouped values of an initialization, nothing if it has no runs'''
     if groups.ngroups == 0: return
     stats = groups.quantile([0.25, 0.5, 0.75]).unstack()
     color = COLORS[init]
-    ax.fill_between(stats.index, stats[0.25], stats[0.75], color=color, alpha=0.15, linewidth=0)
+    #ax.fill_between(stats.index, stats[0.25], stats[0.75], color=color, alpha=0.15, linewidth=0)
     ax.plot(stats.index, stats[0.5], color=color, dashes=PAPER_STYLE[init][0], marker=PAPER_STYLE[init][1], markersize=3.5,
             linewidth=1.6 if init == 'decoupling' else 1.2, label=label, zorder=3 if init == 'decoupling' else 2)
 
 def legend_entries(fig):
-    '''the handles and labels of all the axes without repeats, an env without results has none'''
     entries = {}
     for ax in fig.axes:
         for handle, label in zip(*ax.get_legend_handles_labels()): entries.setdefault(label, handle)
     return list(entries.values()), list(entries)
 
 def sans_fonts():
-    '''the fonts of SANS_FONTS that are installed, matplotlib warns for each missing one'''
     installed = {font.name for font in font_manager.fontManager.ttflist}
     return [font for font in SANS_FONTS if font in installed] or ['sans-serif']
 
 def paper_rc():
-    '''the style of the paper figures, in the installed fonts of SANS_FONTS'''
     plt.rcParams.update({**PAPER_RC, 'font.sans-serif': sans_fonts()})
 
 def paper_legend(fig, handles, labels):
-    '''one legend above the plots, the labels of SANS in sans serif, the others in small caps as \\textsc in the paper'''
     legend = fig.legend(handles, labels, loc='upper center', ncol=len(labels), frameon=False, bbox_to_anchor=(0.5, 1.0))
     for text in legend.get_texts():
         if text.get_text() in SANS: text.set_fontfamily(sans_fonts())
 
-    # matplotlib has no small caps: the capitals at full size, the lowercase letters as capitals at 80%, on the same baseline
-    # all the labels but those of SANS, which keep their font
     size = plt.rcParams['legend.fontsize']
     for column in legend._legend_handle_box.get_children():
         for item in column.get_children():

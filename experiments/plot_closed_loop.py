@@ -14,24 +14,15 @@ def main():
     df = pd.read_csv(RESULTS)
     df = df[df.env.isin(PAPER_ENVS)].copy()
     df['episode'] += 1
-
     report_missing(df, [])
-
     oracle, df = df[df.init == 'oracle'], df[df.init != 'oracle'].copy()
-
-    # the oracle return of the same env, seed and episode, nan without an oracle run
     ref = oracle.set_index(['env', 'seed', 'episode'])['return'].reindex(pd.MultiIndex.from_frame(df[['env', 'seed', 'episode']])).to_numpy()
-    # capped at the oracle, the planner is not optimal and a model sometimes beats it by luck
     df['ratio'] = np.minimum(np.where(ref > 0, df['return'] / ref, ref / df['return']), 1)
-
     paper(df)
 
-def kilo(v):
-    '''thousands of steps as 2k, 2.5k, ...'''
-    return f'{v / 1000:.3g}k' if v >= 1000 else f'{v:.0f}'
+def kilo(v): return f'{v / 1000:.3g}k' if v >= 1000 else f'{v:.0f}'
 
 def paper_bars(ax, totals: pd.DataFrame):
-    '''one bar per initialization of PAPER_INITS with runs: the median of the totals over the seeds, the interquartile range as whiskers'''
     inits = [init for init in PAPER_INITS if init in set(totals.init)]
     for x, init in enumerate(inits):
         q25, median, q75 = totals[totals.init == init].train_steps.quantile([0.25, 0.5, 0.75])
@@ -43,9 +34,7 @@ def paper_bars(ax, totals: pd.DataFrame):
 def paper(df):
     paper_rc()
     episodes = sorted(df.episode.unique())
-    # the rows of the runs before the column existed have no steps
     steps = df.dropna(subset=['train_steps']) if 'train_steps' in df else df.iloc[:0].assign(train_steps=[])
-    # only the trainings between the episodes, the pretraining of the values and sobolev inits is left out on purpose
     totals = steps.groupby(['env', 'seed', 'init'], as_index=False).train_steps.sum()
 
     fig, axes = plt.subplots(2, len(PAPER_ENVS), figsize=(TEXT_WIDTH, 2.8), squeeze=False)
@@ -56,12 +45,11 @@ def paper(df):
         for init, label in PAPER_INITS.items():
             paper_line(top, df[(df.env == env) & (df.init == init)].groupby('episode')['ratio'], init, label)
         top.set(ylim=(0, 1.05), xlim=(episodes[0] - 0.5, episodes[-1] + 0.5))
-        top.set_xticks([episodes[0], episodes[-1]]) # the first and last episodes only
+        top.set_xticks([episodes[0], episodes[-1]])
         top.set_xlabel('episode', labelpad=1)
         top.set_title(ENV_LABELS[env])
         if col > 0: top.tick_params(labelleft=False)
 
-        # the totals differ a lot between the envs, each has its own scale
         paper_bars(bottom, totals[totals.env == env])
         bottom.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: kilo(v)))
         bottom.yaxis.set_major_locator(plt.MaxNLocator(3))
@@ -74,7 +62,6 @@ def paper(df):
     axes[0, 0].set_ylabel('return relative\nto oracle')
     axes[1, 0].set_ylabel('gradient steps')
 
-    # the oracle last in the legend
     handles, labels = legend_entries(fig)
     paper_legend(fig, handles[1:] + handles[:1], labels[1:] + labels[:1])
     sns.despine(fig)

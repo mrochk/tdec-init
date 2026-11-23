@@ -50,7 +50,7 @@ PARAMS = {
     # return negative until the goal then +100 when crossing the line
     'AcrobotContinuous-v0': make_params({
         'env_params': {'dense_reward': True},
-        'num_hidden': 12,
+        'num_hidden': 16,
     }),
 
     # return at most 200
@@ -79,7 +79,7 @@ METRICS = {
     'jacobian': 'Jacobian error',
 }
 
-COLORS = {'random': '#8C8C8C', 'decoupling': '#4B7BBE', 'values-heldout': '#CC5555', 'sobolev-heldout': '#3A8A84'}
+COLORS = {'random': '#7A7A7A', 'decoupling': '#4B7BBE', 'values-heldout': '#CC5555', 'sobolev-heldout': '#3A8A84'}
 ORACLE_COLOR = '#1D1D1D'
 GRID_COLOR = '#E8E8E8'
 
