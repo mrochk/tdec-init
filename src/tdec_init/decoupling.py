@@ -14,9 +14,7 @@ def cmtf_bsd(
     splines_dof = None,
 ) -> Decoupling:
 
-    scaler = JacobianScaler(jacobians)
-    print(scaler.scaling_factors)
-    #exit()
+    scaler = JacobianScaler(jacobians) #; print(scaler.scaling_factors)
     jacobians, outputs = scaler.scale(jacobians, outputs)
 
     algorithm = Algorithm(rank, key, niters, ninits, splines_dof=splines_dof, use_smoothing=False, show_progress=True)
@@ -28,3 +26,4 @@ def cmtf_bsd(
     print(f'done, best cpd error {algorithm.info.errors.min():.5f}', flush=True)
 
     return scaler.unscale(decoupling)
+
