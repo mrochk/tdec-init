@@ -61,7 +61,8 @@ def evaluate(model, test, S, A, mask):
     return onestep, jacobian, rollout
 
 def make_initializers(*args):
-    return (Random_Init(*args), TDec_Init(*args), Values_Init(*args), Sobolev_Init(*args))
+    #return (Random_Init(*args), TDec_Init(*args), Values_Init(*args), Sobolev_Init(*args))
+    return (TDec_Init(*args), TDec_Init_NoScale(*args))
 
 @click.command()
 @click.option('--env', '-e', 'envs', multiple=True, type=click.Choice(list(ENVS), case_sensitive=False))

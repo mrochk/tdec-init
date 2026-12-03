@@ -79,15 +79,28 @@ METRICS = {
     'jacobian': 'Jacobian error',
 }
 
-COLORS = {'random': '#7A7A7A', 'decoupling': '#4B7BBE', 'values-heldout': '#CC5555', 'sobolev-heldout': '#3A8A84'}
+COLORS = {'random': '#7A7A7A', 'decoupling': '#4B7BBE', 'decoupling-noscale': '#000000', 'values-heldout': '#CC5555', 'sobolev-heldout': '#3A8A84'}
 ORACLE_COLOR = '#1D1D1D'
 GRID_COLOR = '#E8E8E8'
 
-PAPER_INITS = {'random': 'Random', 'values-heldout': 'Values', 'sobolev-heldout': 'Sobolev', 'decoupling': 'TDec-Init'}
+PAPER_INITS = {
+    #'random': 'Random',
+    #'values-heldout': 'Values',
+    #'sobolev-heldout': 'Sobolev',
+    'decoupling': 'Scaling',
+    'decoupling-noscale': 'No Scaling',
+}
+
 SANS = {'TDec-Init'}
 SANS_FONTS = ['Helvetica', 'Nimbus Sans', 'TeX Gyre Heros', 'Arial', 'DejaVu Sans']
 TEXT_WIDTH = 7.0
-PAPER_STYLE = {'random': ('', 'o'), 'values-heldout': ((4, 2), 's'), 'sobolev-heldout': ((1, 1.5), '^'), 'decoupling': ('', 'D')}
+PAPER_STYLE = {
+    'random': ('', 'o'),
+    'values-heldout': ((4, 2), 's'),
+    'sobolev-heldout': ((1, 1.5), '^'),
+    'decoupling': ('', 'D'),
+    'decoupling-noscale': ('', 'D'),
+}
 
 PAPER_RC = {
     'font.family': 'sans-serif', 'mathtext.fontset': 'stixsans',

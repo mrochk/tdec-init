@@ -12,10 +12,12 @@ def cmtf_bsd(
     niters: int = 100,
     ninits: int = 5,
     splines_dof = None,
+    scale: bool = True,
 ) -> Decoupling:
 
-    scaler = JacobianScaler(jacobians) #; print(scaler.scaling_factors)
-    jacobians, outputs = scaler.scale(jacobians, outputs)
+    if scale:
+        scaler = JacobianScaler(jacobians) #; print(scaler.scaling_factors)
+        jacobians, outputs = scaler.scale(jacobians, outputs)
 
     algorithm = Algorithm(rank, key, niters, ninits, splines_dof=splines_dof, use_smoothing=False, show_progress=True)
 
@@ -25,5 +27,4 @@ def cmtf_bsd(
 
     print(f'done, best cpd error {algorithm.info.errors.min():.5f}', flush=True)
 
-    return scaler.unscale(decoupling)
-
+    return scaler.unscale(decoupling) if scale else decoupling

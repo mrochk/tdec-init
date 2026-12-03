@@ -65,6 +65,21 @@ class TDec_Init(Initializer):
 
         return MLP(W0, W1, internals, scale, self.angles_mask)
 
+class TDec_Init_NoScale(Initializer):
+    '''weights and frozen spline internals from the decoupling of the jacobians'''
+    name = 'decoupling-noscale'
+
+    def initialize(self):
+        scale = jnp.std(self.outputs, axis=0) + 1e-8
+
+        decoupling = cmtf_bsd(self.inputs, self.outputs, self.jacobians, self.num_hidden, self.key, scale=False)
+        internals = Internals(decoupling.coefs, decoupling.knots, decoupling.degree)
+
+        # the mlp multiplies its output by the scale, so that it computes W g(V^T x)
+        W0, W1 = decoupling.V.T, decoupling.W / scale[:, None]
+
+        return MLP(W0, W1, internals, scale, self.angles_mask)
+
 class Values_Init(Initializer):
     name = 'values-heldout'
     loss = staticmethod(values_loss)
